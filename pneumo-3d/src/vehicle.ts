@@ -1,41 +1,23 @@
 import * as THREE from 'three';
+export type VehicleKind='car'|'truck'|'bike'|'motorcycle'|'skateboard';
+export const VEHICLES:{id:VehicleKind,label:string,short:string,maxSpeed:number,accel:number,radius:number}[]=[
+{id:'car',label:'小汽车',short:'CAR',maxSpeed:9,accel:10,radius:.27},
+{id:'truck',label:'卡车',short:'TRUCK',maxSpeed:6.5,accel:6.2,radius:.34},
+{id:'bike',label:'自行车',short:'BIKE',maxSpeed:6.8,accel:7.5,radius:.31},
+{id:'motorcycle',label:'摩托车',short:'MOTO',maxSpeed:10.5,accel:11,radius:.31},
+{id:'skateboard',label:'滑板',short:'BOARD',maxSpeed:7.2,accel:8.2,radius:.12}];
 export class ModelCar {
-  root=new THREE.Group(); wheels:THREE.Group[]=[]; frontSteer=new THREE.Group();
-  speed=0; pressure=0; yaw=0; steering=0; private wheelRadius=.28;
-  constructor(scene:THREE.Scene){
-    const paint=new THREE.MeshPhysicalMaterial({color:0x9d5140,roughness:.28,metalness:.18,clearcoat:.8});
-    const dark=new THREE.MeshStandardMaterial({color:0x252a29,roughness:.78});
-    const glass=new THREE.MeshPhysicalMaterial({color:0x9eafb0,roughness:.16,metalness:.1,transparent:true,opacity:.72});
-    const body=new THREE.Mesh(new THREE.BoxGeometry(1.45,.38,2.45),paint);body.position.y=.62;body.castShadow=true;this.root.add(body);
-    const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.16,.55,1.16),glass);cabin.position.set(0,1.02,-.12);cabin.castShadow=true;this.root.add(cabin);
-    const roof=new THREE.Mesh(new THREE.BoxGeometry(1.12,.08,.88),paint);roof.position.set(0,1.32,-.15);this.root.add(roof);
-    const bumper=new THREE.Mesh(new THREE.BoxGeometry(1.52,.13,.16),dark);bumper.position.set(0,.48,1.18);this.root.add(bumper);
-    for(const x of [-.48,.48])for(const z of [-.78,.78]){
-      const mount=new THREE.Group();mount.position.set(x,.43,z);
-      const wheel=new THREE.Group();
-      const tire=new THREE.Mesh(new THREE.CylinderGeometry(this.wheelRadius,this.wheelRadius,.18,20),dark);tire.rotation.z=Math.PI/2;tire.castShadow=true;wheel.add(tire);
-      const hub=new THREE.Mesh(new THREE.CylinderGeometry(.115,.115,.19,16),new THREE.MeshStandardMaterial({color:0xc5bda8,metalness:.65,roughness:.3}));hub.rotation.z=Math.PI/2;wheel.add(hub);
-      if(z>0){this.frontSteer.add(wheel);this.frontSteer.position.set(0,0,0);mount.add(this.frontSteer);}else mount.add(wheel);
-      this.root.add(mount);this.wheels.push(wheel);
-    }
-    const lightMat=new THREE.MeshStandardMaterial({color:0xffedcf,emissive:0xffd69a,emissiveIntensity:.4});
-    for(const x of [-.48,.48]){const l=new THREE.Mesh(new THREE.BoxGeometry(.28,.12,.035),lightMat);l.position.set(x,.68,1.235);this.root.add(l);}
-    this.root.position.set(-17,.04,-14);this.yaw=1.95;this.root.rotation.y=this.yaw;scene.add(this.root);
-  }
-  update(dt:number,throttle:number,steer:number,roadGrip:number){
-    this.steering=THREE.MathUtils.damp(this.steering,steer,.13,dt);
-    const accel=throttle*9.2;
-    this.speed+=accel*dt;
-    this.speed*=Math.pow(.986,dt*60);
-    if(roadGrip<.3)this.speed*=Math.pow(.90,dt*60);
-    this.speed=THREE.MathUtils.clamp(this.speed,-1.2,8.5);
-    this.yaw+=this.steering*this.speed*.095*dt;
-    this.root.position.x+=Math.sin(this.yaw)*this.speed*dt;
-    this.root.position.z+=Math.cos(this.yaw)*this.speed*dt;
-    this.root.rotation.y=this.yaw;
-    this.root.rotation.z=THREE.MathUtils.damp(this.root.rotation.z,-this.steering*this.speed*.025,.12,dt);
-    this.root.position.y=.04+Math.sin(this.speed*.7)*.018;
-    this.frontSteer.rotation.y=this.steering*.42;
-    for(const w of this.wheels)w.rotation.x-=this.speed*dt/this.wheelRadius;
-  }
+root=new THREE.Group(); wheels:THREE.Group[]=[]; steerPivot=new THREE.Group(); speed=0; yaw=1.95; steering=0; kind:VehicleKind='car'; private radius=.27;
+constructor(private scene:THREE.Scene){this.build();}
+private box(geo:THREE.BufferGeometry,mat:THREE.Material,x:number,y:number,z:number){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;this.root.add(m);return m;}
+private addWheel(x:number,y:number,z:number,r:number,steer=false){const mount=new THREE.Group();mount.position.set(x,y,z);const tire=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.14,18),new THREE.MeshStandardMaterial({color:0x202322,roughness:.85}));tire.rotation.z=Math.PI/2;tire.castShadow=true;mount.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.42,r*.42,.16,12),new THREE.MeshStandardMaterial({color:0xc9c0ae,metalness:.65,roughness:.3}));hub.rotation.z=Math.PI/2;mount.add(hub);(steer?this.steerPivot:this.root).add(mount);this.wheels.push(tire);}
+private build(){this.root.clear();this.wheels=[];this.steerPivot=new THREE.Group();this.root.add(this.steerPivot);const color=this.kind==='truck'?0x657b70:this.kind==='motorcycle'?0x343d43:this.kind==='bike'?0x8d5947:this.kind==='skateboard'?0xb0784c:0x9d5140;const paint=new THREE.MeshPhysicalMaterial({color,roughness:.3,metalness:.14,clearcoat:.7}),rubber=new THREE.MeshStandardMaterial({color:0x202322,roughness:.85}),glass=new THREE.MeshPhysicalMaterial({color:0xa5b7b7,roughness:.18,transparent:true,opacity:.72}),metal=new THREE.MeshStandardMaterial({color:0x777d79,metalness:.72,roughness:.3});
+if(this.kind==='car'){this.box(new THREE.BoxGeometry(1.42,.38,2.35),paint,0,.58,0);this.box(new THREE.BoxGeometry(1.08,.55,1.12),glass,0,.98,-.12);this.box(new THREE.BoxGeometry(1.05,.08,.86),paint,0,1.27,-.15);for(const x of [-.49,.49]){this.addWheel(x,.34,.76,.27,true);this.addWheel(x,.34,-.76,.27);}this.box(new THREE.BoxGeometry(1.48,.12,.13),metal,0,.43,1.16);}
+else if(this.kind==='truck'){this.box(new THREE.BoxGeometry(1.55,.42,2.85),paint,0,.63,-.02);this.box(new THREE.BoxGeometry(1.42,.95,1.05),paint,0,1.22,.77);this.box(new THREE.BoxGeometry(1.1,.48,.035),glass,0,1.38,1.31);this.box(new THREE.BoxGeometry(1.46,.1,1.65),new THREE.MeshStandardMaterial({color:0xb5b1a5}),0,.92,-.55);for(const x of [-.58,.58]){this.addWheel(x,.39,1,.34,true);this.addWheel(x,.39,-.92,.34);this.addWheel(x,.39,-.3,.34);}}
+else if(this.kind==='bike'){const r=.31;this.addWheel(0,r,.68,r,true);this.addWheel(0,r,-.68,r);const tube=(a:THREE.Vector3,b:THREE.Vector3,rad=.035,mat=paint)=>{const d=b.clone().sub(a),m=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,d.length(),8),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;this.root.add(m);};const rear=new THREE.Vector3(0,.34,-.68),front=new THREE.Vector3(0,.34,.68),crank=new THREE.Vector3(0,.43,-.03),seat=new THREE.Vector3(0,.9,-.28),head=new THREE.Vector3(0,.86,.42);tube(rear,crank);tube(crank,seat);tube(seat,head);tube(head,front);tube(front,crank);tube(seat,rear);tube(head,new THREE.Vector3(0,1.12,.52),.04,metal);tube(new THREE.Vector3(-.34,1.12,.52),new THREE.Vector3(.34,1.12,.52),.035,metal);this.box(new THREE.BoxGeometry(.34,.07,.18),rubber,0,.96,-.32);}
+else if(this.kind==='motorcycle'){this.addWheel(0,.31,.72,.31,true);this.addWheel(0,.31,-.7,.31);this.box(new THREE.BoxGeometry(.55,.48,1),paint,0,.68,-.02);this.box(new THREE.BoxGeometry(.46,.38,.42),glass,0,1,.38);this.box(new THREE.CylinderGeometry(.12,.12,.65,12),metal,0,.43,-.12);this.box(new THREE.BoxGeometry(.82,.055,.08),metal,0,1.05,.58);this.box(new THREE.BoxGeometry(.38,.14,.65),new THREE.MeshStandardMaterial({color:0x333b39}),0,.92,-.42);}
+else{this.box(new THREE.BoxGeometry(.72,.12,1.85),paint,0,.38,0);for(const x of [-.32,.32])for(const z of [-.62,.62])this.addWheel(x,.19,z,.12);this.box(new THREE.BoxGeometry(.48,.08,.08),metal,0,.48,-.48);}
+this.root.position.set(-17,.04,-14);this.root.rotation.y=this.yaw;this.scene.add(this.root);}
+setKind(kind:VehicleKind){if(kind===this.kind)return;this.scene.remove(this.root);this.kind=kind;this.speed=0;this.yaw=1.95;this.build();}
+update(dt:number,throttle:number,steer:number,roadGrip:number){const spec=VEHICLES.find(v=>v.id===this.kind)!;this.steering=THREE.MathUtils.damp(this.steering,steer,.13,dt);this.speed+=throttle*spec.accel*dt;this.speed*=Math.pow(this.kind==='skateboard'?.994:.986,dt*60);if(roadGrip<.3)this.speed*=Math.pow(.84,dt*60);this.speed=THREE.MathUtils.clamp(this.speed,-1.2,spec.maxSpeed);this.yaw+=this.steering*this.speed*(this.kind==='bike'||this.kind==='motorcycle'?.14:.095)*dt;this.root.position.x+=Math.sin(this.yaw)*this.speed*dt;this.root.position.z+=Math.cos(this.yaw)*this.speed*dt;this.root.rotation.y=this.yaw;this.root.rotation.z=THREE.MathUtils.damp(this.root.rotation.z,-this.steering*this.speed*(this.kind==='bike'||this.kind==='motorcycle'?.055:.025),.12,dt);this.root.position.y=.04+Math.sin(this.speed*.7)*.018;this.steerPivot.rotation.y=this.steering*.42;for(const w of this.wheels)w.rotation.x-=this.speed*dt/spec.radius;}
 }
