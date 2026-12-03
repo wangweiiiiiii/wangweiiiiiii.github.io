@@ -20,7 +20,7 @@ export class ModelCar {
     }
     const lightMat=new THREE.MeshStandardMaterial({color:0xffedcf,emissive:0xffd69a,emissiveIntensity:.4});
     for(const x of [-.48,.48]){const l=new THREE.Mesh(new THREE.BoxGeometry(.28,.12,.035),lightMat);l.position.set(x,.68,1.235);this.root.add(l);}
-    this.root.position.set(-17,.04,-13);scene.add(this.root);
+    this.root.position.set(-17,.04,-14);this.yaw=1.95;this.root.rotation.y=this.yaw;scene.add(this.root);
   }
   update(dt:number,throttle:number,steer:number,roadGrip:number){
     this.steering=THREE.MathUtils.damp(this.steering,steer,.13,dt);
