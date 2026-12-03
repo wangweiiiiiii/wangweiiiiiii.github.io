@@ -66,7 +66,7 @@ export class CityWorld {
     this.road([new THREE.Vector3(-20,0,5),new THREE.Vector3(-13,.2,6),new THREE.Vector3(-7,.55,8),new THREE.Vector3(-2,.9,11),new THREE.Vector3(3,1.25,14)],2.0);
     this.road([new THREE.Vector3(7,0,-13),new THREE.Vector3(9,0,-8),new THREE.Vector3(12,0,-4),new THREE.Vector3(15,0,0),new THREE.Vector3(17,0,6)],1.8);
   }
-  private building(x:number,z:number,w:number,d:number,h:number,color:number) {
+  private building(x:number,y:number,z:number,w:number,h:number,d:number,color:number) {
     const body=this.addBox(x,0,z,w,h,d,color);
     const roof=this.addBox(x,h,z,w+.12,.12,d+.12,0xaaa392,false);
     // Window bands on two visible facades.
