@@ -25,9 +25,13 @@ jobs:
       - run: npm run build
         working-directory: pneumo-3d
       - uses: actions/configure-pages@v5
+      - name: Assemble Pages site under /pneumo-3d/
+        run: |
+          mkdir -p site/pneumo-3d
+          cp -R pneumo-3d/dist/. site/pneumo-3d/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: pneumo-3d/dist
+          path: site
   deploy:
     environment:
       name: github-pages
