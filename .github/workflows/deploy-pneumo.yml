@@ -20,12 +20,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: pneumo-3d/package-lock.json
       - run: npm install
         working-directory: pneumo-3d
       - run: npm run build
         working-directory: pneumo-3d
+      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: pneumo-3d/dist
