@@ -22,6 +22,11 @@ footer{position:absolute;z-index:3;left:14px;right:14px;bottom:calc(var(--safe-b
 <footer><div><div id="status">转动这张气泡膜，找一颗气泡试试。</div><div class="audio" id="audio">声音开启 · 首次触摸后激活</div></div><div class="buttons"><button id="sound">声音：开</button><button class="primary" id="reset">重置</button></div></footer>
 <section id="finish"><div class="finish-card"><div class="kicker">SESSION COMPLETE / NICE WORK</div><h2>这一轮，完成了。</h2><p>你把整张气泡膜都探索了一遍。转一转，深呼吸，给自己一点空隙。</p><div class="stats"><div class="stat"><b id="presses">0</b><span>尝试按压</span></div><div class="stat"><b id="elapsed">0s</b><span>互动时间</span></div></div><p>这是一场触觉模拟，不代表真实能量消耗。</p><button class="primary" id="again">再来一张</button></div></section>
 </main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js"}}</script>
+<script>
+window.addEventListener("error",function(e){const box=document.getElementById("loading");if(box){box.style.display="grid";box.textContent="3D 引擎启动失败，请刷新重试（"+(e.message||"资源加载失败")+"）";}});
+window.addEventListener("unhandledrejection",function(e){const box=document.getElementById("loading");if(box){box.style.display="grid";box.textContent="3D 初始化失败，请刷新重试";}});
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/controls/OrbitControls.js';
