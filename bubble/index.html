@@ -26,8 +26,27 @@ footer{position:relative;z-index:2;display:flex;align-items:flex-end;justify-con
 }
 
 
+
+/* Controls and interactive sheet occupy separate layout rows; never overlap. */
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:0;padding:0;background:#dce2e1}
+.app>header{position:relative;z-index:2;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:calc(var(--safe-top) + 7px) 14px 7px;border:0;border-radius:0;box-shadow:none;background:#dce2e1;pointer-events:auto}
+.app>header .eyebrow,.app>header .desc{display:none}
+.app>header h1{margin:0;font-size:17px;letter-spacing:-.03em}
+.app>header .counter{display:flex;align-items:baseline;gap:5px;min-width:0}
+.app>header .counter b{font-size:21px}
+.app>header .counter span{font-size:9px}
+.app>.stage{position:relative;inset:auto;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;z-index:0;background:#b8c2c2}
+.app>.stage .photo{position:absolute;inset:0;overflow:hidden}
+.app>.tip{display:none}
+.app>footer{position:relative;z-index:2;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0;padding:6px 10px calc(var(--safe-bottom) + 6px);border:0;border-radius:0;box-shadow:none;background:#dce2e1}
+.app>footer .status{font-size:11px;line-height:1.3;min-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app>footer .audio{display:none}
+.app>footer .buttons{display:flex;width:100%;justify-content:space-between;gap:5px;flex-wrap:nowrap}
+.app>footer .buttons button{flex:1;min-width:0;font-size:11px;min-height:34px;padding:5px 6px;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(min-width:700px){.app>header{padding:10px 20px}.app>footer{flex-direction:row;align-items:center;justify-content:space-between;padding:8px 20px}.app>footer .buttons{width:auto}.app>footer .buttons button{flex:none;padding:8px 16px}}
+
 </style></head><body><main class="app">
-<header><div><div class="eyebrow">TACTILE MATERIAL STUDY / 004</div><h1>气泡膜</h1><div class="desc">真实气泡纹理 · 长按施压，直到它爆开</div></div><div class="counter"><b id="count">0</b><span>POPPED</span></div></header>
+<header><div><div class="eyebrow">TACTILE MATERIAL STUDY / 004</div><h1>气泡膜</h1><div class="desc">真实气泡纹理 · 长按施压，直到它爆开</div></div><div class="counter"><b id="count">0</b><span id="progress">已尝试 0/0</span></div></header>
 <section class="stage"><div class="photo"><canvas id="c"></canvas></div></section>
 <div class="tip">轻轻倾斜手机或拨动气泡膜 · 按住气泡直到爆开</div>
 <footer><div><div class="status" id="status">找一颗气泡，按住试试。</div><div class="audio" id="audio">声音开启 · 首次触摸后激活</div></div><div class="buttons"><button id="motion">体感：关</button><button id="sound">声音：开</button><button class="primary" id="reset">重新铺满</button></div></footer>
@@ -76,7 +95,7 @@ const quotes=[
  '把烦恼放一边，呼吸一下，再继续向前。'
 ];
 let cw=0,ch=0,dpr=1,scaleX=1,scaleY=1,offsetX=0,offsetY=0,cropX=0,cropY=0,cropW=IW,cropH=IH,active=null,popped=new Set(),sound=true,audioCtx=null,raf=0;
-function resize(){const r=photo.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cw=r.width;ch=r.height;c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);cropX=mobilePortrait?362:0;cropY=0;cropW=mobilePortrait?543:IW;cropH=IH;const scale=Math.max(cw/cropW,ch/cropH);scaleX=scaleY=scale;offsetX=(cw-cropW*scale)/2;offsetY=(ch-cropH*scale)/2;draw()}
+function resize(){const r=photo.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cw=r.width;ch=r.height;c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);cropX=mobilePortrait?362:0;cropY=0;cropW=mobilePortrait?543:IW;cropH=IH;const margin=Math.min(22,cw*.055,ch*.055);const scale=Math.max(.001,Math.min((cw-margin*2)/cropW,(ch-margin*2)/cropH));scaleX=scaleY=scale;offsetX=(cw-cropW*scale)/2;offsetY=(ch-cropH*scale)/2;draw()}
 function base(){ctx.clearRect(0,0,cw,ch);ctx.drawImage(img,cropX,cropY,cropW,cropH,offsetX,offsetY,cropW*scaleX,cropH*scaleY)}
 function localClip(b){ctx.beginPath();ctx.ellipse((b.x-cropX)*scaleX+offsetX,(b.y-cropY)*scaleY+offsetY,b.r*scaleX,b.r*scaleY,0,0,Math.PI*2);ctx.clip()}
 function pressed(b,p){
@@ -112,7 +131,7 @@ function poppedDraw(b){
  ctx.fillStyle=edge;ctx.fillRect(x-rx,y-ry,rx*2,ry*2);
  ctx.restore();
 }
-function draw(){if(!img.complete||!img.naturalWidth)return;base();if(active)pressed(active.b,active.p);for(const id of popped)poppedDraw(bubbles[id])}
+function updateProgress(){document.getElementById('progress').textContent='已尝试 '+(popped.size+attempted.size)+'/'+bubbles.length;}function draw(){updateProgress();if(!img.complete||!img.naturalWidth)return;base();if(active)pressed(active.b,active.p);for(const id of popped)poppedDraw(bubbles[id]);for(const id of attempted){const b=bubbles[id],x=(b.x-cropX)*scaleX+offsetX,y=(b.y-cropY)*scaleY+offsetY;ctx.save();ctx.beginPath();ctx.arc(x,y,b.r*scaleX*.83,0,Math.PI*2);ctx.strokeStyle='rgba(55,70,74,.72)';ctx.lineWidth=1.6;ctx.setLineDash([3,4]);ctx.stroke();ctx.restore()}}
 function pos(e){const p=localPoint3(e);return{x:(p.x-offsetX)/scaleX+cropX,y:(p.y-offsetY)/scaleY+cropY}}
 function find(p){let best=null,dist=Infinity;for(const b of bubbles){if(popped.has(b.id)||attempted.has(b.id))continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<R*.9&&d<dist){best=b;dist=d}}return best}
 function initAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC()}if(audioCtx?.state==='suspended')audioCtx.resume()}
