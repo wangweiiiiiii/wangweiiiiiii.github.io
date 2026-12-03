@@ -59,7 +59,7 @@ const quotes=[
  '把烦恼放一边，呼吸一下，再继续向前。'
 ];
 let cw=0,ch=0,dpr=1,scaleX=1,scaleY=1,offsetX=0,offsetY=0,cropX=0,cropY=0,cropW=IW,cropH=IH,active=null,popped=new Set(),sound=true,audioCtx=null,audioMaster=null,raf=0;
-function resize(){const r=c.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cw=r.width;ch=r.height;c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);cropX=mobilePortrait?181:0;cropY=0;cropW=mobilePortrait?724:IW;cropH=IH;scaleX=cw/cropW;scaleY=ch/cropH;offsetX=0;offsetY=0;draw()}
+function resize(){const r=c.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cw=r.width;ch=r.height;c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);cropX=0;cropY=0;cropW=mobilePortrait?724:IW;cropH=IH;scaleX=cw/cropW;scaleY=ch/cropH;offsetX=0;offsetY=0;draw()}
 function base(){ctx.clearRect(0,0,cw,ch);ctx.drawImage(img,cropX,cropY,cropW,cropH,offsetX,offsetY,cropW*scaleX,cropH*scaleY)}
 function localClip(b){ctx.beginPath();ctx.ellipse((b.x-cropX)*scaleX+offsetX,(b.y-cropY)*scaleY+offsetY,b.r*scaleX,b.r*scaleY,0,0,Math.PI*2);ctx.clip()}
 function pressed(b,p){
