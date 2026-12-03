@@ -32,8 +32,8 @@ canvas.addEventListener('pointerup',()=>{pointerX=null;steer=0;});
 function nearestRoadDistance(p:THREE.Vector3){let best=100;for(const curve of world.roads){for(let i=0;i<=45;i++){const q=curve.getPoint(i/45);best=Math.min(best,p.distanceTo(new THREE.Vector3(q.x,0,q.z)));}}return best;}
 function frame(now:number){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;
   if(running){
-    if(charging){pressure=Math.min(100,pressure+dt*31);pumpSoundClock+=dt;if(pumpSoundClock>.14){audio.pump();pumpSoundClock=0;}}else{pumpSoundClock=0;}
-    else{pressure=Math.max(0,pressure-dt*(car.speed>0.1?4.5:1.1));throttle=pressure>2?Math.min(.9,pressure/100):0;}
+    if(charging){pressure=Math.min(100,pressure+dt*31);pumpSoundClock+=dt;if(pumpSoundClock>.14){audio.pump();pumpSoundClock=0;}}else{pumpSoundClock=0;pressure=Math.max(0,pressure-dt*(car.speed>0.1?5.5:1.4));}
+    throttle=charging?Math.min(1,pressure/100):Math.min(.82,pressure/100);
     const dist=nearestRoadDistance(car.root.position),grip=dist<1.7?1:dist<2.6?.45:0;
     car.update(dt,throttle,steer,grip);
     if(car.speed>0.5&&Math.random()<.09)audio.rolling(car.speed);
