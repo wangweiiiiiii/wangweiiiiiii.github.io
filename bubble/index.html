@@ -43,7 +43,7 @@ const c=document.getElementById('c'),ctx=c.getContext('2d'),count=document.getEl
 const IW=1448,IH=1086;
 const xs=[91,271,452,633,814,995,1176,1357],ys=[91,272,453,634,815,996],R=76;
 const mobilePortrait=innerWidth/innerHeight<.8;
-const visibleCols=mobilePortrait?[1,2,3,4]:[0,1,2,3,4,5,6,7];
+const visibleCols=mobilePortrait?[0,1,2,3]:[0,1,2,3,4,5,6,7];
 const visibleRows=ys; // Keep the complete six-row bubble sheet on mobile.
 const bubbles=[];visibleRows.forEach((y,ri)=>visibleCols.forEach(ci=>{const x=xs[ci];bubbles.push({id:bubbles.length,x,y,r:R,seed:ri*13+ci*7})}));
 // Randomly choose a handful of stubborn bubbles for this round.
