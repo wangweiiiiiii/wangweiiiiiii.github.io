@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CityWorld } from './world';
-import { ModelCar } from './vehicle';
+import { ModelCar, VEHICLES, type VehicleKind } from './vehicle';
 import { ToyAudio } from './audio';
 import './style.css';
 
@@ -14,10 +14,10 @@ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamp
 const car=new ModelCar(world.scene),audio=new ToyAudio();
 const $=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
 const intro=$('intro'),start=$('start'),pump=$('pump'),pressureText=$('pressure'),speedText=$('speed'),fill=$('gauge-fill'),gaugeValue=$('gauge-value'),hint=$('pump-hint'),status=$('status'),toast=$('toast');
-let running=false,charging=false,pressure=0,steer=0,throttle=0,mode=0,dusk=false,follow=true,last=performance.now(),toastTimer=0;
+let running=false,charging=false,pressure=0,steer=0,throttle=0,mode=0,dusk=false,follow=true,last=performance.now(),toastTimer=0;\nconst vehiclePicker=$('vehicle-picker');\nvehiclePicker.innerHTML=VEHICLES.map(v=>'<button data-kind="'+v.id+'" class="vehicle-chip '+(v.id==='car'?'active':'')+'">'+v.short+'</button>').join('');\nvehiclePicker.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-kind]');if(!b)return;const kind=b.dataset.kind as VehicleKind;car.setKind(kind);vehiclePicker.querySelectorAll('.vehicle-chip').forEach(x=>x.classList.toggle('active',x===b));pressure=0;throttle=0;notify(VEHICLES.find(v=>v.id===kind)!.label+' 已就位');});
 function notify(s:string){toast.textContent=s;toast.classList.add('show');window.clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>toast.classList.remove('show'),1500);}
 function chargeStart(e:Event){e.preventDefault();if(!running)return;charging=true;audio.unlock();hint.textContent='正在压缩空气';status.textContent='CHARGING';}
-function chargeEnd(e:Event){if(!charging)return;e.preventDefault();charging=false;throttle=Math.min(1,pressure/100);audio.release();hint.textContent='动力释放';status.textContent='PROPULSION';}
+function chargeEnd(e:Event){if(!charging)return;e.preventDefault();charging=false;audio.release();hint.textContent='气压释放 · 惯性滑行';status.textContent='PROPULSION';}
 pump.addEventListener('pointerdown',chargeStart);window.addEventListener('pointerup',chargeEnd);pump.addEventListener('pointercancel',chargeEnd);
 start.addEventListener('click',()=>{running=true;intro.classList.add('hidden');audio.unlock();notify('按住气泵，为小车储存动力');});
 $('sound').addEventListener('click',()=>{const on=audio.toggle();$('sound').textContent=on?'SOUND ON':'SOUND OFF';});
