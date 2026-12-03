@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'pneumo-3d/**'
+      - 'pocket-harbor/**'
       - '.github/workflows/deploy-pneumo.yml'
   workflow_dispatch:
 permissions:
@@ -30,6 +31,7 @@ jobs:
           mkdir -p site/pneumo-3d
           cp index.html site/index.html
           cp -R bubble site/bubble
+          cp -R pocket-harbor site/pocket-harbor
           cp -R pneumo-3d/dist/. site/pneumo-3d/
       - uses: actions/upload-pages-artifact@v3
         with:
