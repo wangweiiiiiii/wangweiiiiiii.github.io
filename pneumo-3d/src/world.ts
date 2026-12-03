@@ -65,6 +65,18 @@ export class CityWorld {
     this.road([new THREE.Vector3(-3,0,-15),new THREE.Vector3(-2,0,-9),new THREE.Vector3(0,0,-3),new THREE.Vector3(1,0,4),new THREE.Vector3(2,.3,10),new THREE.Vector3(6,.6,18)],2.0);
     this.road([new THREE.Vector3(-20,0,5),new THREE.Vector3(-13,.2,6),new THREE.Vector3(-7,.55,8),new THREE.Vector3(-2,.9,11),new THREE.Vector3(3,1.25,14)],2.0);
     this.road([new THREE.Vector3(7,0,-13),new THREE.Vector3(9,0,-8),new THREE.Vector3(12,0,-4),new THREE.Vector3(15,0,0),new THREE.Vector3(17,0,6)],1.8);
+    // Fine-grained street grid: short connectors, curved lanes and neighborhood loops.
+    this.road([new THREE.Vector3(-15,0,-16),new THREE.Vector3(-14,0,-10),new THREE.Vector3(-12,0,-5),new THREE.Vector3(-10,0,-1)],1.65);
+    this.road([new THREE.Vector3(-5,0,-15),new THREE.Vector3(-7,0,-10),new THREE.Vector3(-8,0,-6),new THREE.Vector3(-7,0,-2)],1.55);
+    this.road([new THREE.Vector3(5,0,-13),new THREE.Vector3(4,0,-8),new THREE.Vector3(5,0,-4),new THREE.Vector3(7,0,0)],1.65);
+    this.road([new THREE.Vector3(13,0,2),new THREE.Vector3(9,0,5),new THREE.Vector3(5,0,7),new THREE.Vector3(1,.1,8)],1.7);
+    this.road([new THREE.Vector3(-16,0,13),new THREE.Vector3(-14,0,9),new THREE.Vector3(-12,0,6),new THREE.Vector3(-10,0,3)],1.55);
+    this.road([new THREE.Vector3(-8,.2,12),new THREE.Vector3(-5,.35,9),new THREE.Vector3(-2,.5,7),new THREE.Vector3(1,.65,6)],1.55);
+    this.road([new THREE.Vector3(6,.6,18),new THREE.Vector3(9,.45,14),new THREE.Vector3(11,.25,10),new THREE.Vector3(13,0,6)],1.65);
+    this.road([new THREE.Vector3(15,0,-14),new THREE.Vector3(18,0,-17),new THREE.Vector3(21,0,-16),new THREE.Vector3(22,0,-11)],1.5);
+    this.road([new THREE.Vector3(-20,0,5),new THREE.Vector3(-17,0,1),new THREE.Vector3(-15,0,-3),new THREE.Vector3(-14,0,-8)],1.6);
+    this.road([new THREE.Vector3(-2,0,17),new THREE.Vector3(-1,0,13),new THREE.Vector3(0,0,9),new THREE.Vector3(1,0,4)],1.55);
+    this.road([new THREE.Vector3(17,0,6),new THREE.Vector3(19,0,9),new THREE.Vector3(18,.1,13),new THREE.Vector3(15,.25,16)],1.5);
   }
   private building(x:number,y:number,z:number,w:number,h:number,d:number,color:number) {
     const body=this.addBox(x,0,z,w,h,d,color);
