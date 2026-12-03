@@ -13,6 +13,18 @@ footer{position:relative;z-index:2;display:flex;align-items:flex-end;justify-con
 .finish{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:calc(var(--safe-top) + 28px) 25px calc(var(--safe-bottom) + 25px);background:#f2f3ef;color:#253236;backdrop-filter:none;-webkit-backdrop-filter:none}.finish.show{display:flex}.finish-card{width:min(100%,440px);max-height:100%;overflow:auto;border:0;border-radius:0;padding:20px 0;text-align:left;background:transparent;box-shadow:none}.finish-kicker{font-size:9px;letter-spacing:.2em;color:#899393}.finish-card h2{font-size:30px;font-weight:520;letter-spacing:-.055em;margin:14px 0 8px}.finish-copy{font-size:12px;color:#748184;line-height:1.8}.stats{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:28px 0 22px;border-top:1px solid #d9dfdc;border-bottom:1px solid #d9dfdc}.stat{padding:16px 8px 15px 0;background:transparent;border:0;border-radius:0}.stat:nth-child(odd){border-right:1px solid #d9dfdc}.stat:nth-child(even){padding-left:18px}.stat:nth-child(-n+2){border-bottom:1px solid #d9dfdc}.stat b{display:block;font-size:28px;font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.stat span{font-size:9px;color:#849092}.quote{padding:10px 0 18px;font-size:16px;line-height:1.8;color:#34464a}.fineprint{font-size:9px;line-height:1.7;color:#929c9d;margin-bottom:20px}.finish-card button{width:100%;padding:14px 18px;font-size:11px}
 @media(min-width:700px){.app{padding:28px 34px}.eyebrow{font-size:10px}.desc{font-size:12px}.counter b{font-size:30px}.tip{bottom:34px}footer{align-items:center}.status{font-size:12px}.audio{font-size:10px}.buttons button{font-size:11px;padding:11px 16px}}
 @media(max-width:390px){.app{padding-left:15px;padding-right:15px}.desc{font-size:10px}.buttons{gap:5px}button{padding:8px 10px;font-size:9px}.tip{font-size:9px;bottom:calc(var(--safe-bottom) + 78px)}}
+/* Mobile: keep all instructions and controls on solid, dedicated panels.
+   The tactile sheet remains full-screen behind them, but never competes with text. */
+@media(max-width:699px){
+  header{background:rgba(220,226,225,.97);border:1px solid rgba(38,50,54,.10);border-radius:16px;padding:12px 13px;gap:10px;box-shadow:0 5px 20px rgba(24,38,41,.06)}
+  footer{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-items:start;background:rgba(220,226,225,.98);border:1px solid rgba(38,50,54,.13);border-radius:18px;padding:12px 13px;box-shadow:0 5px 22px rgba(24,38,41,.07)}
+  .status{font-size:11px;line-height:1.45;min-height:16px;text-shadow:none}
+  .audio{font-size:9px;text-shadow:none}
+  .buttons{width:100%;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+  .buttons button{font-size:10px;padding:9px 12px}
+  .tip{display:none}
+}
+
 
 </style></head><body><main class="app">
 <header><div><div class="eyebrow">TACTILE MATERIAL STUDY / 004</div><h1>气泡膜</h1><div class="desc">真实气泡纹理 · 长按施压，直到它爆开</div></div><div class="counter"><b id="count">0</b><span>POPPED</span></div></header>
